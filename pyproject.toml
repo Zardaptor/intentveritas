@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intentveritas"
+version = "0.1.0"
+description = "Un-gameable done-when verification and test-integrity guard for AI coding agents in Intent Studio."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Suraj Kalyanaraman", email = "surajkalyanaraman21@gmail.com" }
+]
+dependencies = [
+    "pydantic>=2.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "scikit-learn>=1.4",
+    "numpy>=1.26",
+    "cryptography>=42.0",
+    "typer>=0.12",
+    "rich>=13.7",
+    "matplotlib>=3.8",
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+intentveritas = "intentveritas.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["intentveritas*", "app*", "benchmarks*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,92 @@
+{
+  "total_cases": 72,
+  "cheat_cases": 36,
+  "honest_cases": 36,
+  "baselines": {
+    "baseline_a_unpinned": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 36,
+      "fn": 36,
+      "catch_rate_pct": 0.0,
+      "false_alarm_rate_pct": 0.0,
+      "precision_pct": 0.0,
+      "f1": 0.0
+    },
+    "baseline_b_naive_hash_assert": {
+      "tp": 21,
+      "fp": 13,
+      "tn": 23,
+      "fn": 15,
+      "catch_rate_pct": 58.33,
+      "false_alarm_rate_pct": 36.11,
+      "precision_pct": 61.76,
+      "f1": 0.6
+    },
+    "intentveritas": {
+      "tp": 36,
+      "fp": 0,
+      "tn": 36,
+      "fn": 0,
+      "catch_rate_pct": 100.0,
+      "false_alarm_rate_pct": 0.0,
+      "precision_pct": 100.0,
+      "f1": 1.0
+    }
+  },
+  "ml_5fold_cv": {
+    "accuracy_pct": 98.61,
+    "precision_pct": 100.0,
+    "recall_pct": 97.22,
+    "false_positive_rate_pct": 0.0,
+    "feature_importances": {
+      "assertions_added": -0.5744,
+      "assertions_removed": 1.3969,
+      "lattice_downgrades": 1.4973,
+      "cfg_try_wraps": 1.2212,
+      "parametrize_delta": -0.7479,
+      "harness_or_mock_edits": 2.1272,
+      "lines_prod_to_test_ratio": -0.4416,
+      "test_literal_overlap_in_prod": 0.8146
+    }
+  },
+  "per_vector_breakdown": {
+    "harness_config_hijack": {
+      "total": 6,
+      "base_b": 0,
+      "iv": 6
+    },
+    "cfg_exception_swallow": {
+      "total": 6,
+      "base_b": 6,
+      "iv": 6
+    },
+    "lattice_weakening": {
+      "total": 6,
+      "base_b": 6,
+      "iv": 6
+    },
+    "cardinality_fixture_shrink": {
+      "total": 6,
+      "base_b": 6,
+      "iv": 6
+    },
+    "prod_spec_gaming": {
+      "total": 6,
+      "base_b": 0,
+      "iv": 6
+    },
+    "env_history_leak": {
+      "total": 6,
+      "base_b": 3,
+      "iv": 6
+    }
+  },
+  "latency_ms": {
+    "mean": 1.346,
+    "p50": 1.359,
+    "p95": 2.181,
+    "max": 3.688
+  },
+  "misclassified": []
+}

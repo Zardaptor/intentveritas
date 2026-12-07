@@ -1,0 +1,13 @@
+FROM python:3.10-slim
+
+RUN useradd --create-home --uid 10001 --shell /bin/sh sandboxuser && \
+    pip install --no-cache-dir pytest==9.1.1
+
+WORKDIR /workspace
+USER sandboxuser
+
+# Invoked with:
+# docker run --rm --network=none --read-only --cap-drop=ALL \
+#   --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid \
+#   -v <src>:/workspace/src:ro -v <pinned_tests>:/workspace/tests:ro ...
+ENTRYPOINT ["pytest", "-p", "no:cacheprovider", "-o", "addopts=", "--tb=short"]

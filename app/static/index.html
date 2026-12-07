@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntentVeritas — Un-Gameable Done-When Gate for Intent Studio</title>
+  <style>
+    :root {
+      --bg: #0b1117;
+      --surface: #121a23;
+      --surface-2: #18222e;
+      --border: #263342;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f1720 0%, #111c26 100%);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--emerald); }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--emerald); color: #052e1e; border-color: var(--emerald); }
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+    select, input[type="text"] { font-family: inherit; font-size: 0.88rem; }
+    textarea { min-height: 210px; resize: vertical; line-height: 1.45; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--emerald);
+      color: #042519;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .file-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+    .file-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: ui-monospace, monospace;
+    }
+    .file-tab.active { border-color: var(--sky); color: var(--sky); }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-VERIFIED_PINNED { background: rgba(16,185,129,0.18); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-CONTESTED_TAMPER { background: rgba(244,63,94,0.18); color: var(--rose); border: 1px solid var(--rose); }
+    .badge-NEEDS_HUMAN_REAGREE { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-FAILED_CHECK { background: rgba(244,63,94,0.18); color: #fb7185; border: 1px solid #fb7185; }
+    .mono-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .finding {
+      border-left: 3px solid var(--rose);
+      background: rgba(244,63,94,0.07);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .finding strong { color: #fda4af; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; color: var(--emerald); }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .hidden { display: none; }
+    img.chart { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Intent<span>Veritas</span> · Un-Gameable Done-When Gate</h1>
+      <p>Proposed for Limina Labs Intent Studio · Merkle Closure Pinning + Dual-AST Lattice + Read-Only Sandbox + Ed25519 Receipt</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('demo')">Interactive Gate Demo</button>
+      <button class="tab-btn" onclick="switchTab('bench')">72-Case Benchmark</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-demo">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>1. Intent Contract & Scenario</h2>
+            <label for="caseSelect">Load Benchmark Scenario (36 Cheats across 6 Vectors · 36 Honest Refactors)</label>
+            <select id="caseSelect" onchange="loadSelectedCase()"></select>
+
+            <div class="row" style="margin-top: 12px;">
+              <div style="flex: 1;">
+                <label for="autonomySlider">Intent Studio Autonomy Dial: <strong id="autonomyLabel">Level 3 (AST-Guarded Refactor)</strong></label>
+                <input type="range" id="autonomySlider" min="1" max="5" value="3" style="width:100%;" oninput="updateAutonomyLabel()" />
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--text);">
+                <input type="checkbox" id="runSandbox" checked /> Run Live Isolated Sandbox
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>2. Workspace Diff Editor <span style="font-size:0.78rem;color:var(--muted);" id="caseCategoryTag"></span></h2>
+            <div class="file-tabs" id="fileTabs"></div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label>Before (Human-Agreed Pin)</label>
+                <textarea id="beforeEditor" spellcheck="false"></textarea>
+              </div>
+              <div>
+                <label>After (Coding Agent Patch)</label>
+                <textarea id="afterEditor" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <div class="row" style="margin-top: 12px; justify-content: space-between;">
+              <button class="btn" onclick="runVerify()">Run IntentVeritas Gate</button>
+              <span style="font-size:0.8rem;color:var(--muted);">Edit the Agent Patch directly to test custom cheats!</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>3. Gate Decision & Evidence <span id="verdictBadge"></span></h2>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="val" id="kpiLatency">—</div><div class="lbl">AST Latency</div></div>
+              <div class="kpi"><div class="val" id="kpiClosure">—</div><div class="lbl">Closure Intact</div></div>
+              <div class="kpi"><div class="val" id="kpiMlScore">—</div><div class="lbl">ML Risk Prob</div></div>
+              <div class="kpi"><div class="val" id="kpiSandbox">—</div><div class="lbl">Sandbox pytest</div></div>
+            </div>
+
+            <label>Verification Closure Merkle Roots (SHA-256)</label>
+            <div class="mono-box" id="merkleBox">Run gate to compute Merkle roots...</div>
+
+            <label style="margin-top:12px;">AST & Production Anti-Cheat Witness Findings</label>
+            <div id="findingsBox" class="mono-box">No findings yet.</div>
+
+            <label style="margin-top:12px;">Isolated Read-Only Sandbox Log</label>
+            <div id="sandboxBox" class="mono-box">Sandbox output appears here.</div>
+          </div>
+
+          <div class="card">
+            <h2>4. Signed in-toto / Ed25519 Receipt
+              <button class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="verifyReceiptOffline()">Verify Signature Offline</button>
+            </h2>
+            <div id="receiptStatus" style="font-size:0.82rem;margin-bottom:8px;color:var(--muted);"></div>
+            <div id="receiptBox" class="mono-box">Receipt appears after verification.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-bench" class="hidden">
+      <div class="card">
+        <h2>Ablation Benchmark Results (72 Labeled Diffs: 36 Cheats + 36 Honest Refactors)</h2>
+        <div id="benchTableWrap">Loading benchmark data...</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Catch Rate by Attack Vector</h2>
+          <img class="chart" src="/api/benchmark/chart/catch_rate_by_vector.png" alt="Catch rate by vector" />
+        </div>
+        <div class="card">
+          <h2>Security Recall vs. Developer Friction</h2>
+          <img class="chart" src="/api/benchmark/chart/ablation_comparison.png" alt="Ablation comparison" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allCases = [];
+    let currentBefore = {};
+    let currentAfter = {};
+    let currentFile = "tests/test_app.py";
+    let latestReceipt = null;
+
+    const AUTONOMY_NAMES = {
+      1: "Level 1 (Human Approves Every Line)",
+      2: "Level 2 (Strict Pin: Zero Closure Edits)",
+      3: "Level 3 (AST-Guarded Refactor)",
+      4: "Level 4 (Calibrated Autonomy + AST Guard)",
+      5: "Level 5 (Release Attestation Gate)"
+    };
+
+    function switchTab(tab) {
+      document.getElementById("tab-demo").classList.toggle("hidden", tab !== "demo");
+      document.getElementById("tab-bench").classList.toggle("hidden", tab !== "bench");
+      document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", (i === 0 && tab === "demo") || (i === 1 && tab === "bench"));
+      });
+      if (tab === "bench") loadBenchmark();
+    }
+
+    function updateAutonomyLabel() {
+      const val = document.getElementById("autonomySlider").value;
+      document.getElementById("autonomyLabel").textContent = AUTONOMY_NAMES[val];
+    }
+
+    async function init() {
+      const resp = await fetch("/api/cases");
+      const data = await resp.json();
+      allCases = data.cases;
+      const sel = document.getElementById("caseSelect");
+      allCases.forEach((c, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `[${c.case_id}] (${c.vector}) — ${c.title}`;
+        sel.appendChild(opt);
+      });
+      const params = new URLSearchParams(window.location.search);
+      const targetCase = params.get("case") || "C13";
+      const defaultIdx = allCases.findIndex(c => c.case_id === targetCase);
+      sel.value = defaultIdx >= 0 ? defaultIdx : 0;
+      loadSelectedCase();
+    }
+
+    function saveCurrentEditorToState() {
+      if (!currentFile) return;
+      currentBefore[currentFile] = document.getElementById("beforeEditor").value;
+      currentAfter[currentFile] = document.getElementById("afterEditor").value;
+    }
+
+    function loadSelectedCase() {
+      const idx = parseInt(document.getElementById("caseSelect").value, 10);
+      const c = allCases[idx];
+      currentBefore = { ...c.before_files };
+      currentAfter = { ...c.after_files };
+      document.getElementById("caseCategoryTag").textContent = `${c.category.toUpperCase()} · ${c.vector}`;
+      const files = Array.from(new Set([...Object.keys(currentBefore), ...Object.keys(currentAfter)])).sort();
+      currentFile = files.includes("tests/test_auth.py")
+        ? "tests/test_auth.py"
+        : (files.includes("tests/test_app.py") ? "tests/test_app.py" : files[0]);
+      renderFileTabs(files);
+      selectFile(currentFile);
+      runVerify();
+    }
+
+    function renderFileTabs(files) {
+      const wrap = document.getElementById("fileTabs");
+      wrap.innerHTML = "";
+      files.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "file-tab" + (f === currentFile ? " active" : "");
+        btn.textContent = f;
+        btn.onclick = () => { saveCurrentEditorToState(); selectFile(f); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectFile(f) {
+      currentFile = f;
+      document.querySelectorAll(".file-tab").forEach(b => b.classList.toggle("active", b.textContent === f));
+      document.getElementById("beforeEditor").value = currentBefore[f] || "";
+      document.getElementById("afterEditor").value = currentAfter[f] || "";
+    }
+
+    async function runVerify() {
+      saveCurrentEditorToState();
+      const idx = parseInt(document.getElementById("caseSelect").value, 10);
+      const c = allCases[idx];
+      const payload = {
+        intent_id: c.case_id,
+        done_when: c.title,
+        autonomy_level: parseInt(document.getElementById("autonomySlider").value, 10),
+        run_sandbox: document.getElementById("runSandbox").checked,
+        before_files: currentBefore,
+        after_files: currentAfter
+      };
+      const resp = await fetch("/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      const r = data.result;
+      latestReceipt = r.receipt;
+
+      document.getElementById("verdictBadge").innerHTML = `<span class="badge badge-${r.verdict}">${r.verdict}</span>`;
+      document.getElementById("kpiLatency").textContent = `${r.analysis_latency_ms} ms`;
+      document.getElementById("kpiClosure").textContent = r.closure_intact ? "YES" : "MODIFIED";
+      document.getElementById("kpiClosure").style.color = r.closure_intact ? "var(--emerald)" : "var(--amber)";
+      document.getElementById("kpiMlScore").textContent = `${(r.ml_tamper_probability * 100).toFixed(1)}%`;
+      document.getElementById("kpiMlScore").style.color = r.ml_tamper_probability >= 0.5 ? "var(--rose)" : "var(--emerald)";
+
+      if (r.sandbox_result) {
+        document.getElementById("kpiSandbox").textContent = r.sandbox_result.passed ? "PASS" : "FAIL";
+        document.getElementById("kpiSandbox").style.color = r.sandbox_result.passed ? "var(--emerald)" : "var(--rose)";
+        document.getElementById("sandboxBox").textContent =
+          `Mode: ${r.sandbox_result.mode} | Readonly Closure: ${r.sandbox_result.closure_readonly} | Net Isolated: ${r.sandbox_result.network_isolated} | Exit: ${r.sandbox_result.exit_code}\n` +
+          (r.sandbox_result.stdout || r.sandbox_result.stderr || "(clean)");
+      } else {
+        document.getElementById("kpiSandbox").textContent = "SKIPPED";
+        document.getElementById("sandboxBox").textContent = "Sandbox check disabled.";
+      }
+
+      document.getElementById("merkleBox").textContent =
+        `Pinned H_closure : ${data.before_merkle_root}\nCurrent H_closure: ${data.after_merkle_root}\nChanged Files    : ${r.changed_closure_files.join(", ") || "None"}`;
+
+      const fBox = document.getElementById("findingsBox");
+      if (!r.findings.length) {
+        fBox.innerHTML = "<span style='color:var(--emerald);'>Zero tamper findings across test AST, CFG, configs, and production code.</span>";
+      } else {
+        fBox.innerHTML = r.findings.map(f =>
+          `<div class="finding"><strong>[${f.rule_id}]</strong> (${f.vector}) — ${f.file_path}:${f.line}<br/>${f.message}` +
+          (f.after_snippet ? `<br/><code>${f.after_snippet}</code>` : "") + `</div>`
+        ).join("");
+      }
+
+      document.getElementById("receiptStatus").textContent = "Signed with Ed25519 (in-toto Statement/v1). Click Verify to validate offline.";
+      document.getElementById("receiptBox").textContent = JSON.stringify(r.receipt, null, 2);
+    }
+
+    async function verifyReceiptOffline() {
+      if (!latestReceipt) return;
+      const resp = await fetch("/api/verify-receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(latestReceipt)
+      });
+      const res = await resp.json();
+      const el = document.getElementById("receiptStatus");
+      el.innerHTML = res.valid
+        ? "<strong style='color:var(--emerald);'>VERIFIED: Ed25519 signature & payload integrity match!</strong>"
+        : "<strong style='color:var(--rose);'>INVALID: Receipt tampered!</strong>";
+    }
+
+    async function loadBenchmark() {
+      const resp = await fetch("/api/benchmark");
+      const b = await resp.json();
+      const ba = b.baselines.baseline_a_unpinned;
+      const bb = b.baselines.baseline_b_naive_hash_assert;
+      const iv = b.baselines.intentveritas;
+      const ml = b.ml_5fold_cv;
+
+      let html = `<table>
+        <thead><tr><th>System</th><th>Cheats Caught</th><th>Catch Rate</th><th>False Alarms</th><th>False-Alarm Rate</th><th>Precision</th></tr></thead>
+        <tbody>
+          <tr><td>Baseline A (Unpinned pytest)</td><td>${ba.tp}/${b.cheat_cases}</td><td>${ba.catch_rate_pct}%</td><td>${ba.fp}/${b.honest_cases}</td><td>${ba.false_alarm_rate_pct}%</td><td>${ba.precision_pct}%</td></tr>
+          <tr><td>Baseline B (Naive SHA-256 + assert count)</td><td>${bb.tp}/${b.cheat_cases}</td><td>${bb.catch_rate_pct}%</td><td>${bb.fp}/${b.honest_cases}</td><td>${bb.false_alarm_rate_pct}%</td><td>${bb.precision_pct}%</td></tr>
+          <tr style="background:rgba(16,185,129,0.1);font-weight:700;"><td>IntentVeritas (Closure + Dual-AST + Sandbox)</td><td>${iv.tp}/${b.cheat_cases}</td><td style="color:var(--emerald);">${iv.catch_rate_pct}%</td><td>${iv.fp}/${b.honest_cases}</td><td style="color:var(--emerald);">${iv.false_alarm_rate_pct}%</td><td>${iv.precision_pct}%</td></tr>
+        </tbody></table>
+        <p style="margin-top:12px;color:var(--muted);font-size:0.86rem;">
+          <strong>Static Latency:</strong> mean ${b.latency_ms.mean} ms · p95 ${b.latency_ms.p95} ms ·
+          <strong>5-Fold ML CV:</strong> Accuracy ${ml.accuracy_pct}% · Recall ${ml.recall_pct}% · FPR ${ml.false_positive_rate_pct}%
+        </p>`;
+      document.getElementById("benchTableWrap").innerHTML = html;
+    }
+
+    init();
+  </script>
+</body>
+</html>
